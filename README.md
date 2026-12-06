@@ -1,0 +1,2 @@
+# SiNukri
+Aplikasi scanner Warehouse
