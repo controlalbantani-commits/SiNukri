@@ -1,0 +1,47 @@
+
+name: Build SiNukri APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SiNukri-Android-Source.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.9/bin" >> $GITHUB_PATH
+
+      - name: Extract SiNukri
+        run: unzip -q SiNukri-Android-Source.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/SiNukri-Android
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiNukri-APK
+          path: source/SiNukri-Android/app/build/outputs/apk/debug/app-debug.apk
+          
